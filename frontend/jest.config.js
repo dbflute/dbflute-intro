@@ -16,5 +16,5 @@ module.exports = {
   },
   // ESM-only な node_modules (例: uuid v14) を babel で変換する
   transformIgnorePatterns: ['/node_modules/(?!(uuid)/)'],
-  setupFilesAfterEnv: ['./jest.setup-test.js'], // 各テストファイル実行前のsetup用script
+  setupFilesAfterEnv: ['./jest.setup-test.ts'], // 各テストファイル実行前のsetup用script
 }

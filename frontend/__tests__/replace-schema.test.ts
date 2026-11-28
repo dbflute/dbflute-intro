@@ -1,12 +1,9 @@
-import * as riot from 'riot'
-
-import 'semantic-ui-riot'
-import introPlugin from '../src/static/app/app-plugin'
 import { api } from '../src/static/app/api/api'
 import ReplaceSchemaRiot from '../src/static/app/pages/client/replace-schema/replace-schema.riot'
 import ReplaceSchema from '../src/static/app/pages/client/replace-schema/replace-schema'
-
-riot.install(introPlugin)
+import { mockApiResolved } from './helpers/api-mock'
+import { failureLog, successLog } from './helpers/fixtures'
+import { mountComponent } from './helpers/mount'
 
 describe('ReplaceSchemaタスクの実行', () => {
   afterEach(() => {
@@ -64,12 +61,8 @@ describe('ReplaceSchemaの初期表示', () => {
 
   test.each([
     ['実行履歴がない場合', null, undefined],
-    ['最新のタスクが成功している場合', { fileName: 'task_success.log', content: 'success log' }, { success: true, content: 'success log' }],
-    [
-      '最新のタスクが失敗している場合',
-      { fileName: 'task_failure.log', content: 'failure log' },
-      { success: false, content: 'failure log' },
-    ],
+    ['最新のタスクが成功している場合', successLog(), { success: true, content: 'success log' }],
+    ['最新のタスクが失敗している場合', failureLog(), { success: false, content: 'failure log' }],
   ])('%sは取得して初期表示に反映すること', async (_name, latestLog, latestResult) => {
     jest.spyOn(api, 'findLatestTaskLog').mockResolvedValue(latestLog)
     const update = jest.fn()
@@ -120,18 +113,11 @@ describe('ReplaceSchemaの初期表示', () => {
   })
 
   it('実行履歴がない state では Latest Result を描画しない', () => {
-    jest.spyOn(api, 'findCoreDfprop').mockResolvedValue({} as DfpropSettingsResult)
-    jest.spyOn(api, 'findPlaysqlFileList').mockResolvedValue([])
-    jest.spyOn(api, 'findLatestTaskLog').mockResolvedValue(null)
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const mounted = riot.component(ReplaceSchemaRiot)(container, { projectName: 'maihamadb' })
+    mockApiResolved({ findCoreDfprop: {} as DfpropSettingsResult, findPlaysqlFileList: [], findLatestTaskLog: null })
+    const { component, container } = mountComponent(ReplaceSchemaRiot, { projectName: 'maihamadb' })
 
-    mounted.update({ latestResult: undefined } as any)
+    component.update({ latestResult: undefined } as any)
 
     expect(container.querySelector('latest-result')).toBeNull()
-
-    mounted.unmount()
-    container.remove()
   })
 })
