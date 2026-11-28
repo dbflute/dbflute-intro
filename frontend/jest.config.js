@@ -3,7 +3,7 @@
 module.exports = {
   verbose: true, // テスト結果を1つずつ出力するかどうか
   testEnvironment: 'jsdom', // テスト環境をDOMに変更（デフォルトはnodeになっているのでWebアプリのテストができない。windowとか取れない）
-  testMatch: ['**/__tests__/**/*.+(ts|js)', '**/?(*.)+(spec|test).+(ts|js)'],
+  testMatch: ['**/?(*.)+(spec|test).+(ts|js)'],
   transform: {
     '^.+\\.js$': 'babel-jest', // テストをCJS方式（require）ではなく、ESM方式（import）で書けるようにbabelを噛ませておく
     '^.+\\.ts$': 'ts-jest',
@@ -16,5 +16,5 @@ module.exports = {
   },
   // ESM-only な node_modules (例: uuid v14) を babel で変換する
   transformIgnorePatterns: ['/node_modules/(?!(uuid)/)'],
-  setupFilesAfterEnv: ['./jest.setup-test.js'], // 各テストファイル実行前のsetup用script
+  setupFilesAfterEnv: ['./jest.setup-test.ts'], // 各テストファイル実行前のsetup用script
 }
