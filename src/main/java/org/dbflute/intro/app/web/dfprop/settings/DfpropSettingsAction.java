@@ -91,7 +91,22 @@ public class DfpropSettingsAction extends IntroBaseAction {
     @NotAvailableDecommentServer
     @Execute
     public JsonResponse<Void> edit(String clientName, DfpropSettingsUpdateBody settingsBody) {
-        validate(settingsBody, messages -> {});
+        validate(settingsBody, messages -> {
+            // [PoC #741] URL の入力値で、返すバリデーションエラーを切り替える (マージしない)
+            String url = settingsBody.client.mainSchemaSettings.url;
+            if ("poc-dotted-1".equals(url)) {
+                messages.addErrorsAppDbAlreadyExists("client.mainSchemaSettings.url");
+            } else if ("poc-dotted-2".equals(url)) {
+                messages.addErrorsAppDbAlreadyExists("client.mainSchemaSettings.url");
+                messages.addErrorsAppIllegalTransition("client.mainSchemaSettings.url");
+            } else if ("poc-list-2".equals(url)) {
+                messages.addErrorsAppDbAlreadyExists("schemaList");
+                messages.addErrorsAppIllegalTransition("schemaList");
+            } else if ("poc-plain-2".equals(url)) {
+                messages.addErrorsAppDbAlreadyExists("url");
+                messages.addErrorsAppIllegalTransition("url");
+            }
+        });
         ClientModel clientModel = mappingToClientModel(clientName, settingsBody.client);
         databaseInfoLogic.updateDatabaseInfoMap(clientModel);
         return JsonResponse.asEmptyBody();
