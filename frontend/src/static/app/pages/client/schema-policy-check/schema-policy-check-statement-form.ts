@@ -123,7 +123,7 @@ const buildResetState = (): Pick<
 /**
  * registerSchemapolicyStatement を呼ぶ際のリクエストボディを state から構築する。
  */
-function buildBody(state: State, mapType: StatementMapType): DfpropSchemapolicyStatementRegisterBody {
+export function buildBody(state: State, mapType: StatementMapType): DfpropSchemapolicyStatementRegisterBody {
   const conditions = state.conditions.filter((v) => v !== '')
   const expecteds = state.expectedFields
     .filter((f) => !!f.subjectVerb)

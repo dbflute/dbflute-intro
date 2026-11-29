@@ -1,5 +1,6 @@
 import { api } from '../src/static/app/api/api'
 import AlterCheck from '../src/static/app/pages/client/alter-check/alter-check.riot'
+import AlterCheckLogic from '../src/static/app/pages/client/alter-check/alter-check'
 import { mockApiResolved } from './helpers/api-mock'
 import { clientPropbase, failureLog, successLog } from './helpers/fixtures'
 import { MountedComponent, mountComponent } from './helpers/mount'
@@ -64,5 +65,54 @@ describe('AlterCheckの実行結果表示', () => {
     const result = container.querySelector('.ui.negative.message')
     expect(result).toHaveTextContent(title)
     expect(result).toHaveTextContent(message)
+  })
+})
+
+describe('チェック済みAlterDDLの整形', () => {
+  const sqlFile = (fileName: string, content = 'alter table member add foo int;'): PlaysqlMigrationAlterResult_SQLFilePart => ({
+    fileName,
+    content,
+  })
+
+  describe('unreleasedDir', () => {
+    it('unreleasedDir がないときは空のファイル一覧を返すこと', () => {
+      expect(AlterCheckLogic.prepareUnreleasedDir(undefined)).toEqual({ checkedDDLFiles: [] })
+    })
+
+    it('SQLファイルだけを、閉じた状態で一覧にすること', () => {
+      const unreleasedDir = AlterCheckLogic.prepareUnreleasedDir({
+        checkedFiles: [sqlFile('READONLY_alter-schema.sql'), sqlFile('READONLY_memo.txt')],
+      })
+
+      expect(unreleasedDir.checkedDDLFiles).toHaveLength(1)
+      expect(unreleasedDir.checkedDDLFiles[0]).toMatchObject({ fileName: 'READONLY_alter-schema.sql', show: false })
+    })
+
+    it('表示用の内容は前後の空白を除いて先頭に改行を入れ、ハイライトすること', () => {
+      const unreleasedDir = AlterCheckLogic.prepareUnreleasedDir({ checkedFiles: [sqlFile('alter-schema.sql', '  alter table member;  ')] })
+
+      const content = unreleasedDir.checkedDDLFiles[0].content
+      expect(content.startsWith('\n')).toBe(true)
+      expect(content).toContain('<span class="token keyword">alter</span>')
+      expect(content.endsWith(';</span>')).toBe(true)
+    })
+  })
+
+  describe('checkedZip', () => {
+    it('checkedZip がないときは空のzipを返すこと', () => {
+      expect(AlterCheckLogic.prepareCheckedZip(undefined, { checkedDDLFiles: [] })).toEqual({ fileName: '', checkedDDLFiles: [] })
+    })
+
+    it('unreleasedDir に同名のファイルがあるときは除外すること', () => {
+      const unreleasedDir = AlterCheckLogic.prepareUnreleasedDir({ checkedFiles: [sqlFile('READONLY_alter-schema.sql')] })
+
+      const checkedZip = AlterCheckLogic.prepareCheckedZip(
+        { fileName: 'checked-alter-to-20190422-2332.zip', checkedFiles: [sqlFile('alter-schema.sql'), sqlFile('alter-schema-sea.sql')] },
+        unreleasedDir
+      )
+
+      expect(checkedZip.fileName).toBe('checked-alter-to-20190422-2332.zip')
+      expect(checkedZip.checkedDDLFiles.map((file) => file.fileName)).toEqual(['alter-schema-sea.sql'])
+    })
   })
 })
