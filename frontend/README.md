@@ -48,8 +48,8 @@ cd frontend
 #    手順は各々のnodeバージョン管理方法に合わせてで良い
 #    まだ何もインストールしていない場合は https://github.com/nodenv/nodenv がおすすめ
 
-# 3. (最初とpackage.jsonを更新した時だけ) ライブラリインストール
-npm install
+# 3. (最初とpackage-lock.jsonが更新された時だけ) ライブラリインストール
+npm ci
 
 # 4. フロントサーバー起動
 npm start
