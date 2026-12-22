@@ -1,14 +1,7 @@
 import * as riot from 'riot'
 
 import App from '../src/static/app/app.riot'
-import 'semantic-ui-riot'
-import '../src/static/app/shared/i18n'
-import introPlugin from '../src/static/app/app-plugin'
 import { api } from '../src/static/app/api/api'
-
-// TODO: setup処理をutilとして切り出す
-// 全てのComponentで共通的に利用する処理を登録する
-riot.install(introPlugin)
 
 jest.mock('../src/static/app/app-router', () => {
   const originalModule = jest.requireActual('../src/static/app/app-router')

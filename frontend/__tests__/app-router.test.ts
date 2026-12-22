@@ -2,13 +2,8 @@ import * as riot from 'riot'
 import axios from 'axios'
 
 import App from '../src/static/app/app.riot'
-import 'semantic-ui-riot'
-import '../src/static/app/shared/i18n'
-import introPlugin from '../src/static/app/app-plugin'
 import { appRoutes } from '../src/static/app/app-router'
 import { clientRoutes, getCurrentClientRoute } from '../src/static/app/pages/client/client-router'
-
-riot.install(introPlugin)
 
 // ルーティングの検証が目的なので、API は応答しない (ローディング状態のまま) にしておく
 const pending = () => new Promise(() => {})
