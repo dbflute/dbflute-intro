@@ -85,7 +85,7 @@ describe('チェック済みAlterDDLの整形', () => {
       })
 
       expect(unreleasedDir.checkedDDLFiles).toHaveLength(1)
-      expect(unreleasedDir.checkedDDLFiles[0]).toMatchObject({ fileName: 'READONLY_alter-schema.sql', show: false })
+      expect(unreleasedDir.checkedDDLFiles[0]).toMatchObject({ fileName: 'READONLY_alter-schema.sql', showsContent: false })
     })
 
     it('表示用の内容は前後の空白を除いて先頭に改行を入れ、ハイライトすること', () => {
