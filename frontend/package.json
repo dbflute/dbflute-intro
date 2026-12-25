@@ -33,7 +33,7 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/user-event": "^14.6.13",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.12",
     "@types/prismjs": "^1.26.0",
     "@types/sortablejs": "^1.15.9",
     "@typescript-eslint/eslint-plugin": "5.33.0",
