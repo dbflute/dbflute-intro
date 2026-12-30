@@ -1,5 +1,3 @@
-import { AxiosError } from 'axios'
-
 import { extractMessages, handleError } from '../src/static/app/api/api'
 import { isTaskLogSuccessful } from '../src/static/app/api/task-log'
 import { subscribeShowResult } from '../src/static/app/app-events'
@@ -45,8 +43,10 @@ describe('APIエラー時の結果表示', () => {
     showResult.mockClear()
   })
 
-  function buildError(status?: number, data?: unknown): AxiosError {
-    return { response: status === undefined ? undefined : { status, data } } as AxiosError
+  type HandledError = Parameters<typeof handleError>[0]
+
+  function buildError(status?: number, data?: unknown): HandledError {
+    return { response: status === undefined ? undefined : { status, data } } as HandledError
   }
 
   it('レスポンスがないときはネットワークエラーとして表示し、reject すること', async () => {
