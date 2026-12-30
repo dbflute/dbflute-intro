@@ -6,7 +6,7 @@
 //   - それ以外の /frontend 配下でない PR    -> クローズ
 //   - /frontend 配下 かつ major アップデート -> 何もしない (手動レビュー)
 //   - /frontend 配下 かつ minor/patch:
-//       - CircleCI (test_and_build) が success -> マージ
+//       - GitHub Actions の test_and_build が success -> マージ
 //       - それ以外 (failure/pending/欠如)       -> 何もしない
 //   - バージョンを一意に解釈できない PR (複数依存の group 更新など) -> 何もしない
 //
@@ -18,8 +18,8 @@
 //   一旦この対応は見送る。壊れても翌日以降の CI で検知できる想定。後ほど検討する。
 //   参考: https://github.com/dbflute/dbflute-intro/pull/661#discussion_r4114327339
 
-// CircleCI がコミットステータスとして出すコンテキスト名
-const CI_CONTEXT = 'ci/circleci: test_and_build';
+// GitHub Actions (test-and-build.yml) のジョブ名。チェック (check run) の名前として使われる
+const CI_CHECK_NAME = 'test_and_build';
 
 /**
  * /frontend 配下の PR かどうかを、変更ファイルのパスで判定する。
@@ -76,13 +76,22 @@ module.exports = async ({ github, context, core, closeComment, dryRun = false })
   };
 
   /**
-   * 対象コミットの CircleCI ステータスを取得する。
+   * 対象コミットの GitHub Actions の CI (test_and_build) の状態を取得する。
    * @param sha 対象コミットの SHA (NotNull)
-   * @return {Promise<string>} CI_CONTEXT の state (success / failure / pending など、無ければ 'missing')
+   * @return {Promise<string>} 完了していれば conclusion (success / failure など)、実行中なら 'pending'、無ければ 'missing'
    */
   const getCiState = async (sha) => {
-    const { data } = await github.rest.repos.getCombinedStatusForRef({ owner, repo, ref: sha });
-    return data.statuses.find((s) => s.context === CI_CONTEXT)?.state ?? 'missing';
+    const { data } = await github.rest.checks.listForRef({
+      owner,
+      repo,
+      ref: sha,
+      check_name: CI_CHECK_NAME,
+      filter: 'latest',
+    });
+    const run = data.check_runs[0];
+    if (!run) return 'missing';
+    if (run.status !== 'completed') return 'pending';
+    return run.conclusion;
   };
 
   /**
@@ -165,7 +174,7 @@ module.exports = async ({ github, context, core, closeComment, dryRun = false })
     }
 
     const ciState = await getCiState(sha);
-    core.info(`ci_state(${CI_CONTEXT})=${ciState}`);
+    core.info(`ci_state(${CI_CHECK_NAME})=${ciState}`);
     if (ciState !== 'success') {
       core.info('CI is not success -> skip (not merging)');
       return;

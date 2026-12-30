@@ -3,7 +3,7 @@ name: dependabot-auto-merge
 # Dependabot の PR を日次でまとめて処理するワークフロー。
 #
 # ポーリング / status イベント駆動ではなく schedule で日次稼働させる方針。
-# 実行時点では各 PR の CircleCI は完了済みのため、CI 完了待ちが一切不要になる。
+# 実行時点では各 PR の CI (GitHub Actions の test_and_build) は完了済みのため、CI 完了待ちが一切不要になる。
 # 判定・処理の本体は .github/scripts/dependabot-auto-merge.js を参照。
 
 on:
@@ -20,6 +20,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  checks: read
 
 concurrency:
   group: dependabot-auto-merge
