@@ -36,6 +36,9 @@ jobs:
       - name: Run frontend lint
         working-directory: frontend
         run: npm run lint
+      - name: Run frontend typecheck
+        working-directory: frontend
+        run: npm run typecheck
       - name: Run backend tests
         if: ${{ !cancelled() }}
         run: ./gradlew test
