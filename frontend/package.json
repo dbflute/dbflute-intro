@@ -50,7 +50,7 @@
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "lint-staged": "^13.0.3",
+    "lint-staged": "^17.7.1",
     "prettier": "2.7.1",
     "style-loader": "^4.0.0",
     "ts-jest": "^29.4.16",
