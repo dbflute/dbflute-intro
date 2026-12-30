@@ -29,7 +29,7 @@
     "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.1.5",
     "@eslint/js": "^10.0.1",
-    "@riotjs/compiler": "^6.3.2",
+    "@riotjs/compiler": "^6.4.2",
     "@riotjs/hot-reload": "^6.0.1",
     "@riotjs/webpack-loader": "^10.0.0",
     "@testing-library/dom": "^10.4.2",
