@@ -6,16 +6,18 @@
     "dev": "webpack --mode development",
     "build": "webpack --mode production",
     "test": "jest --config jest.config.js --no-cache",
-    "prepare": "cd .. && husky install frontend/.husky"
+    "prepare": "cd .. && husky install frontend/.husky",
+    "lint": "eslint src __tests__"
   },
   "lint-staged": {
     "**/*.js": "npx prettier --write",
-    "**/*.ts": "npx prettier --write"
+    "**/*.ts": "npx prettier --write",
+    "{src,__tests__}/**/*.{js,ts,riot}": "npx eslint --no-warn-ignored"
   },
   "dependencies": {
     "@riotjs/route": "^10.0.0",
-    "axios": "^0.34.0",
-    "i18next": "^21.6.16",
+    "axios": "^0.36.0",
+    "i18next": "^27.2.9",
     "prismjs": "^1.30.0",
     "riot": "^7.0.3",
     "riot-observable": "^3.0.0",
@@ -26,21 +28,25 @@
   "devDependencies": {
     "@babel/core": "^7.17.12",
     "@babel/preset-env": "^7.17.12",
+    "@eslint/js": "^10.0.1",
     "@riotjs/compiler": "^6.3.2",
     "@riotjs/hot-reload": "^6.0.1",
     "@riotjs/webpack-loader": "^6.0.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/user-event": "^14.6.13",
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
     "@types/prismjs": "^1.26.0",
     "@types/sortablejs": "^1.15.9",
-    "@typescript-eslint/eslint-plugin": "5.33.0",
     "babel-jest": "^30.5.2",
     "babel-loader": "^8.2.5",
     "css-loader": "^7.1.5",
-    "eslint": "^8.14.0",
-    "eslint-config-prettier": "8.5.0",
-    "eslint-plugin-html": "^6.2.0",
-    "eslint-plugin-jest": "^27.2.2",
-    "eslint-webpack-plugin": "^3.1.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-html": "^8.2.1",
+    "eslint-plugin-jest": "^29.17.2",
+    "globals": "^17.14.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -49,10 +55,11 @@
     "style-loader": "^3.3.1",
     "ts-jest": "^29.4.15",
     "ts-loader": "^9.3.1",
-    "typescript": "^4.7.4",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
     "webpack": "^5.108.3",
-    "webpack-cli": "^7.1.0",
-    "webpack-dev-server": "^5.2.6"
+    "webpack-cli": "^7.3.4",
+    "webpack-dev-server": "^6.4.1"
   },
   "engines": {
     "node": ">=22.0.0"
