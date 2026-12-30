@@ -47,3 +47,36 @@ jobs:
           path: build/test-results
       - name: Build backend
         run: ./gradlew build
+
+  # CI の結果を Slack の #intro_ci_notify に通知する (#775)。
+  # secret の SLACK_CI_WEBHOOK_URL が使えないとき (未登録、Dependabot の PR など) は、何もしない。
+  notify_slack:
+    needs: test_and_build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Post CI result to Slack
+        env:
+          SLACK_CI_WEBHOOK_URL: ${{ secrets.SLACK_CI_WEBHOOK_URL }}
+          RESULT: ${{ needs.test_and_build.result }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          if [ -z "$SLACK_CI_WEBHOOK_URL" ]; then
+            echo "SLACK_CI_WEBHOOK_URL is not available -> skip"
+            exit 0
+          fi
+          case "$RESULT" in
+            success) icon=':white_check_mark:'; label='Success' ;;
+            failure) icon=':x:'; label='Failure' ;;
+            *) icon=':warning:'; label="$RESULT" ;;
+          esac
+          payload=$(jq -n --arg icon "$icon" --arg label "$label" '
+            def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+            {text: "\($icon) *\($label)*: <\(env.RUN_URL)|test-and-build> (\(env.BRANCH | esc))\n<\(env.COMMIT_URL)|\(env.COMMIT_MESSAGE | split("\n")[0] // "" | esc)> by \(env.ACTOR | esc)"}')
+          curl -sS --fail --retry 3 -X POST -H 'Content-Type: application/json' --data "$payload" "$SLACK_CI_WEBHOOK_URL"
