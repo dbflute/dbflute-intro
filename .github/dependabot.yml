@@ -6,6 +6,20 @@ updates:
     schedule:
       interval: "daily"
     rebase-strategy: "auto"
+    # 保留中のメジャー更新。再開するときに、該当の行を外す
+    ignore:
+      # riot 10: semantic-ui-riot の対応待ち (#724)
+      - dependency-name: "riot"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@riotjs/compiler"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@riotjs/hot-reload"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7: typescript-eslint と ts-jest の対応待ち (#773)。ts-loader 10 は TypeScript 7 が前提
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "ts-loader"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
