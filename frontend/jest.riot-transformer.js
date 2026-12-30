@@ -1,5 +1,5 @@
 // ESM方式(import)に対応していないのでCJS方式(require)でライブラリを読み込む
-const { compile } = require('@riotjs/compiler');
+const { compile } = require('@riotjs/compiler')
 const { createTransformer } = require('babel-jest')
 
 /**
