@@ -35,6 +35,11 @@ commands:
           command: |
             cd frontend
             npm run lint
+      - run:
+          name: run typecheck
+          command: |
+            cd frontend
+            npm run typecheck
   restore-npm:
     steps:
       - restore_cache:
