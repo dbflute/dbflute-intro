@@ -1,7 +1,7 @@
 name: test-and-build
 
-# CircleCI (.circleci/config.yml) の test_and_build と同等の CI。
-# 将来的な CircleCI からの移行を見据えて、当面は並行稼働させる。
+# dbflute-intro の CI (frontend の test / lint、backend の test / build)。
+# CircleCI から移行した (#762, #775)。
 
 on:
   push:

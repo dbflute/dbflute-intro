@@ -107,12 +107,13 @@ function buildMock({ prs, filesByPr = {}, ciBySha = {}, throwOnMerge = new Set()
           commentBodies.push(body);
         },
       },
-      repos: {
-        getCombinedStatusForRef: async ({ ref }) => ({
-          data: {
-            statuses: [{ context: 'ci/circleci: test_and_build', state: ciBySha[ref] ?? 'missing' }],
-          },
-        }),
+      checks: {
+        listForRef: async ({ ref, check_name }) => {
+          const state = ciBySha[ref] ?? 'missing';
+          if (check_name !== 'test_and_build' || state === 'missing') return { data: { check_runs: [] } };
+          if (state === 'pending') return { data: { check_runs: [{ status: 'in_progress', conclusion: null }] } };
+          return { data: { check_runs: [{ status: 'completed', conclusion: state }] } };
+        },
       },
       git: {
         deleteRef: async ({ ref }) => {
@@ -217,6 +218,20 @@ test('D1: deleteRef が失敗してもマージ自体は成功扱い (例外を�
   await run({ github, context, core, closeComment: CLOSE_MSG });
 
   assert.deepEqual(actions, ['merge #1']); // merge は行われ、deleteRef の例外で全体が落ちない
+  assert.equal(warnings.length, 0);
+});
+
+test('D2: CI が実行中 (pending) の minor/patch はマージしない', async () => {
+  const prs = [dbPr(1, { title: 'bump a from 1.0.0 to 1.0.1', ref: 'db/a', sha: 'sha1' })];
+  const { github, context, core, actions, warnings } = buildMock({
+    prs,
+    filesByPr: { 1: ['frontend/package.json'] },
+    ciBySha: { sha1: 'pending' },
+  });
+
+  await run({ github, context, core, closeComment: CLOSE_MSG });
+
+  assert.deepEqual(actions, []);
   assert.equal(warnings.length, 0);
 });
 
