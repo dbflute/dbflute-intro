@@ -2,7 +2,8 @@
 // .github/workflows/dependabot-auto-merge.yml から actions/github-script 経由で呼ばれる。
 //
 // 処理ルール (Issue #649):
-//   - /frontend 配下でない PR              -> クローズ
+//   - .github/workflows 配下のみの PR       -> 何もしない (手動レビュー)
+//   - それ以外の /frontend 配下でない PR    -> クローズ
 //   - /frontend 配下 かつ major アップデート -> 何もしない (手動レビュー)
 //   - /frontend 配下 かつ minor/patch:
 //       - CircleCI (test_and_build) が success -> マージ
@@ -29,6 +30,9 @@ const CI_CONTEXT = 'ci/circleci: test_and_build';
  */
 const isFrontendPr = (filePaths) =>
   filePaths.length > 0 && filePaths.every((p) => p.startsWith('frontend/'));
+
+const isWorkflowPr = (filePaths) =>
+  filePaths.length > 0 && filePaths.every((p) => p.startsWith('.github/workflows/'));
 
 /**
  * PR タイトルの "from A.B.C to D.E.F" から semver の更新種別を判定する。
@@ -138,6 +142,11 @@ module.exports = async ({ github, context, core, closeComment, dryRun = false })
     });
     const filePaths = files.map((f) => f.filename);
 
+    if (isWorkflowPr(filePaths)) {
+      core.info('GitHub Actions update -> leave for manual review');
+      return;
+    }
+
     if (!isFrontendPr(filePaths)) {
       core.info('Not under /frontend -> close');
       await closePr(num, branch);
@@ -188,4 +197,5 @@ module.exports = async ({ github, context, core, closeComment, dryRun = false })
 
 // 単体テスト用に純粋関数もエクスポートしておく
 module.exports.isFrontendPr = isFrontendPr;
+module.exports.isWorkflowPr = isWorkflowPr;
 module.exports.detectUpdateType = detectUpdateType;

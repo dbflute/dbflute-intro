@@ -14,7 +14,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const run = require('./dependabot-auto-merge.js');
-const { isFrontendPr, detectUpdateType } = run;
+const { isFrontendPr, isWorkflowPr, detectUpdateType } = run;
 
 // --- A. isFrontendPr(filePaths) — /frontend 判定 (変更ファイルのパスで判定) ---
 test('isFrontendPr', async (t) => {
@@ -32,6 +32,18 @@ test('isFrontendPr', async (t) => {
   });
   await t.test('A5: frontend で始まる別ディレクトリ -> false', () => {
     assert.equal(isFrontendPr(['frontend-tools/x.json']), false);
+  });
+});
+
+test('isWorkflowPr', async (t) => {
+  await t.test('A6: 全て .github/workflows/ 配下 -> true', () => {
+    assert.equal(isWorkflowPr(['.github/workflows/a.yml', '.github/workflows/b.yml']), true);
+  });
+  await t.test('A7: workflow とルートが混在 -> false (every)', () => {
+    assert.equal(isWorkflowPr(['.github/workflows/a.yml', 'package.json']), false);
+  });
+  await t.test('A8: 変更ファイルなし -> false', () => {
+    assert.equal(isWorkflowPr([]), false);
   });
 });
 
@@ -137,6 +149,7 @@ test('run: 各シナリオで正しいアクションを行う', async () => {
     dbPr(6, { title: 'bump uuid and webpack in /frontend', ref: 'db/f', sha: 'sha6' }), // C6 group -> nothing
     dbPr(7, { title: 'human pr', ref: 'feature/x', sha: 'sha7', login: 'someone' }), // C7 not dependabot -> skip
     dbPr(8, { title: 'bump g from 1.0.0 to 1.0.1', ref: 'db/g', sha: 'sha8' }), // C9 frontend title but root files -> close
+    dbPr(9, { title: 'bump actions/checkout from 7.0.1 to 7.0.2', ref: 'db/h', sha: 'sha9' }), // C10 GitHub Actions -> nothing
   ];
   const filesByPr = {
     1: ['frontend/package.json'],
@@ -146,8 +159,9 @@ test('run: 各シナリオで正しいアクションを行う', async () => {
     5: ['frontend/package.json'],
     6: ['frontend/package.json'],
     8: ['package.json'], // frontend っぽいタイトルでも変更ファイルはルート
+    9: ['.github/workflows/test-and-build.yml'],
   };
-  const ciBySha = { sha1: 'success', sha2: 'success', sha4: 'failure', sha5: 'missing', sha6: 'success' };
+  const ciBySha = { sha1: 'success', sha2: 'success', sha4: 'failure', sha5: 'missing', sha6: 'success', sha9: 'success' };
 
   const { github, context, core, actions, warnings, commentBodies } = buildMock({ prs, filesByPr, ciBySha });
   await run({ github, context, core, closeComment: CLOSE_MSG });
