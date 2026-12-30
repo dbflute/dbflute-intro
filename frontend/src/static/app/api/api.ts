@@ -74,7 +74,7 @@ export const extractMessages = (data: unknown, fallbackMessage: string): string[
  * API ClientでAPIエラーを検知した時のコールバック関数。
  * @param error - Axios のエラーオブジェクト。
  */
-const handleError = (error: AxiosError<UnifiedFailureBean>): Promise<never> => {
+export const handleError = (error: AxiosError<UnifiedFailureBean>): Promise<never> => {
   let header: string
   let messages = undefined
   // #thinking improvement: does it need to reload screen when status=0, 401? (implemented until 0.2.x)
