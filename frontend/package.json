@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@riotjs/route": "^10.0.0",
-    "axios": "^0.36.0",
+    "axios": "^1.23.0",
     "i18next": "^27.2.17",
     "prismjs": "^1.30.0",
     "riot": "^7.0.3",
