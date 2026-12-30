@@ -1,0 +1,13 @@
+# CI は GitHub Actions (.github/workflows/test-and-build.yml) で実行している。
+# CircleCI 側の連携を止めるまで、設定ファイルがないことによるエラーが PR に付かないように、何もせず成功するジョブだけを置いている。
+# 連携を止めたら、このファイルは削除する (#775)。
+version: 2.1
+
+jobs:
+  noop:
+    type: no-op
+
+workflows:
+  noop:
+    jobs:
+      - noop
