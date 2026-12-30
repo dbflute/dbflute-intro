@@ -231,7 +231,7 @@ export default withIntroTypes<SchemaPolicyCheckStatementForm>({
 
   onChangeExpectedField(id, subjectVerb, complement) {
     const expectedFields = this.state.expectedFields.map((field) =>
-      field.id === id ? { ...field, subjectVerb, complement: complement ?? '' } : field,
+      field.id === id ? { ...field, subjectVerb, complement: complement ?? '' } : field
     )
     this.update({ expectedFields })
   },
