@@ -31,9 +31,7 @@ import { SemanticUiRiotPlugin } from '../../@types/semantic-ui-riot'
 // any は後から解決されるもの!?なのでここではピンポイントでlintを無効化
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export interface IntroRiotComponent<Props = any, State = any>
-  extends RiotComponent<Props, State>,
-    DBFluteIntroPlugin,
-    SemanticUiRiotPlugin {}
+  extends RiotComponent<Props, State>, DBFluteIntroPlugin, SemanticUiRiotPlugin {}
 
 export type IntroRiotComponentWithoutInternals<Component extends IntroRiotComponent> = Omit<
   Component,
@@ -46,25 +44,25 @@ export type IntroRiotComponentWithoutInternalsAndInitialState<Component extends 
 
 export function withIntroTypes<
   Component extends IntroRiotComponent,
-  ComponentFactory = RiotComponentFactoryFunction<AutobindObjectMethods<IntroRiotComponentWithoutInternals<Component>, Component>>
+  ComponentFactory = RiotComponentFactoryFunction<AutobindObjectMethods<IntroRiotComponentWithoutInternals<Component>, Component>>,
 >(fn: ComponentFactory): () => Component
 export function withIntroTypes<
   Component extends IntroRiotComponent,
   ComponentFactory = RiotComponentFactoryFunction<
     AutobindObjectMethods<IntroRiotComponentWithoutInternalsAndInitialState<Component>, Component>
-  >
+  >,
 >(fn: ComponentFactory): () => Component
 export function withIntroTypes<
   Component extends IntroRiotComponent,
-  ComponentObjectWithInitialState = IntroRiotComponentWithoutInternals<Component>
+  ComponentObjectWithInitialState = IntroRiotComponentWithoutInternals<Component>,
 >(component: AutobindObjectMethods<ComponentObjectWithInitialState, Component>): Component
 export function withIntroTypes<
   Component extends IntroRiotComponent,
-  ComponentObjectWithoutInitialState = IntroRiotComponentWithoutInternalsAndInitialState<Component>
+  ComponentObjectWithoutInitialState = IntroRiotComponentWithoutInternalsAndInitialState<Component>,
 >(component: AutobindObjectMethods<ComponentObjectWithoutInitialState, Component>): Component
 export function withIntroTypes<
   Component extends IntroRiotComponent,
-  ComponentObjectWithoutInitialState = IntroRiotComponentWithoutInternalsAndInitialState<Component>
+  ComponentObjectWithoutInitialState = IntroRiotComponentWithoutInternalsAndInitialState<Component>,
 >(component: AutobindObjectMethods<ComponentObjectWithoutInitialState, Component>): Component {
   return component as unknown as Component
 }
