@@ -1,4 +1,4 @@
-FROM openjdk:17.0.1-jdk-oraclelinux7
+FROM eclipse-temurin:17.0.21.1_2-jdk
 
 COPY entrypoint.sh /entrypoint.sh
 COPY build/libs/dbflute-intro.jar /dbflute-intro.jar

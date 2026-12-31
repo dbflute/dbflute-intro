@@ -3,6 +3,7 @@
 //
 // 処理ルール (Issue #649):
 //   - .github/workflows 配下のみの PR       -> 何もしない (手動レビュー)
+//   - Dockerfile のみの PR                 -> 何もしない (手動レビュー)
 //   - それ以外の /frontend 配下でない PR    -> クローズ
 //   - /frontend 配下 かつ major アップデート -> 何もしない (手動レビュー)
 //   - /frontend 配下 かつ minor/patch:
@@ -33,6 +34,9 @@ const isFrontendPr = (filePaths) =>
 
 const isWorkflowPr = (filePaths) =>
   filePaths.length > 0 && filePaths.every((p) => p.startsWith('.github/workflows/'));
+
+const isDockerfilePr = (filePaths) =>
+  filePaths.length > 0 && filePaths.every((p) => p === 'Dockerfile');
 
 /**
  * PR タイトルの "from A.B.C to D.E.F" から semver の更新種別を判定する。
@@ -156,6 +160,11 @@ module.exports = async ({ github, context, core, closeComment, dryRun = false })
       return;
     }
 
+    if (isDockerfilePr(filePaths)) {
+      core.info('Dockerfile update -> leave for manual review');
+      return;
+    }
+
     if (!isFrontendPr(filePaths)) {
       core.info('Not under /frontend -> close');
       await closePr(num, branch);
@@ -207,4 +216,5 @@ module.exports = async ({ github, context, core, closeComment, dryRun = false })
 // 単体テスト用に純粋関数もエクスポートしておく
 module.exports.isFrontendPr = isFrontendPr;
 module.exports.isWorkflowPr = isWorkflowPr;
+module.exports.isDockerfilePr = isDockerfilePr;
 module.exports.detectUpdateType = detectUpdateType;
