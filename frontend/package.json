@@ -69,6 +69,11 @@
   "overrides": {
     "babel-preset-current-node-syntax": {
       "@babel/core": "$@babel/core"
-    }
+    },
+    "glob": "^15.0.14",
+    "htmlparser2": "^12.0.0",
+    "domutils": "^4.1.0",
+    "minimatch": "^11.0.8",
+    "parse5": "^8.1.1"
   }
 }
