@@ -19,6 +19,8 @@ interface Props {
 interface State {
   /** ログ表示用ドロップダウンの項目一覧 */
   logDropDownItems: DropdownItem[]
+
+  selectedLog: string
 }
 
 interface Logs extends IntroRiotComponent<Props, State> {
@@ -36,12 +38,13 @@ interface Logs extends IntroRiotComponent<Props, State> {
   /**
    * ドロップダウンでログを選択した時の処理。
    */
-  onSelectLog: () => void
+  onSelectLog: (item: DropdownItem) => void
 }
 
 export default withIntroTypes<Logs>({
   state: {
     logDropDownItems: [DEFAULT_DROPDOWN_ITEM],
+    selectedLog: '',
   },
 
   // ===================================================================================
@@ -62,7 +65,7 @@ export default withIntroTypes<Logs>({
   // ===================================================================================
   //                                                                       Event Handler
   //                                                                       =============
-  onSelectLog() {
-    this.update()
+  onSelectLog(item) {
+    this.update({ selectedLog: item.value })
   },
 })
