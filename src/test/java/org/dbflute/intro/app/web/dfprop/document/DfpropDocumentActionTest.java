@@ -58,4 +58,30 @@ public class DfpropDocumentActionTest extends UnitIntroTestCase {
         // ## Assert ##
         assertException(DfpropFileNotFoundException.class, () -> action.schemadiagram(TEST_CLIENT_PROJECT, notfoundDiagramName));
     }
+
+    /**
+     * 制御文字 ({ } ; =) を含むデリミタを保存しても、同じ値がそのまま読み戻せることを確認する。
+     */
+    @Test
+    public void test_edit_controlMark() {
+        // ## Arrange ##
+        DfpropDocumentAction action = new DfpropDocumentAction();
+        inject(action);
+        for (String delimiter : new String[] { "{", "}", ";", "=" }) {
+            DfpropDocumentEditBody body = new DfpropDocumentEditBody();
+            body.upperCaseBasic = true;
+            body.aliasDelimiterInDbComment = delimiter;
+            body.dbCommentOnAliasBasis = true;
+            body.checkColumnDefOrderDiff = true;
+            body.checkDbCommentDiff = true;
+            body.checkProcedureDiff = true;
+
+            // ## Act ##
+            action.edit(TEST_CLIENT_PROJECT, body);
+
+            // ## Assert ##
+            DfpropDocumentResult result = validateJsonData(action.index(TEST_CLIENT_PROJECT)).getJsonResult();
+            assertEquals(delimiter, result.aliasDelimiterInDbComment);
+        }
+    }
 }
