@@ -25,6 +25,7 @@ import javax.annotation.Resource;
 
 import org.apache.commons.lang3.StringUtils;
 import org.dbflute.intro.app.logic.core.FlutyFileLogic;
+import org.dbflute.intro.app.logic.core.MapStringLogic;
 import org.dbflute.intro.app.logic.dfprop.schemapolicy.DfpropSchemaPolicyReadLogic;
 import org.dbflute.intro.app.model.client.document.DocumentMap;
 import org.dbflute.intro.app.model.client.document.LittleAdjustmentMap;
@@ -49,6 +50,8 @@ public class DfpropUpdateLogic {
     private DfpropSchemaPolicyReadLogic dfpropSchemaPolicyReadLogic;
     @Resource
     private FlutyFileLogic flutyFileLogic;
+    @Resource
+    private MapStringLogic mapStringLogic;
 
     // ===================================================================================
     //                                                                        SchemaPolicy
@@ -80,7 +83,7 @@ public class DfpropUpdateLogic {
                     if (inSyncSchemeSetting) {
                         if (line.contains("# - - - - - - - - - -/")) {
                             inSyncSchemeSetting = false;
-                            line = schemaSyncCheckMap.convertToDfpropStr() + "\n" + line;
+                            line = schemaSyncCheckMap.convertToDfpropStr(mapStringLogic::escapeControlMark) + "\n" + line;
                         } else {
                             continue;
                         }
@@ -100,7 +103,8 @@ public class DfpropUpdateLogic {
     public void replaceDocumentMap(String project, DocumentMap documentMap) {
         final Function<String, String> lineReplacer = line -> {
             if (line.contains("; aliasDelimiterInDbComment") && line.contains("=")) {
-                return "    ; aliasDelimiterInDbComment = " + documentMap.getAliasDelimiterInDbComment().orElse("");
+                return "    ; aliasDelimiterInDbComment = "
+                        + documentMap.getAliasDelimiterInDbComment().map(mapStringLogic::escapeControlMark).orElse("");
             }
             if (line.contains("; isDbCommentOnAliasBasis") && line.contains("=")) {
                 return "    ; isDbCommentOnAliasBasis = " + String.valueOf(documentMap.isDbCommentOnAliasBasis());

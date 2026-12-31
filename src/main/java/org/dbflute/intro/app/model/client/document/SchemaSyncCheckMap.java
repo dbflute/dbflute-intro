@@ -15,6 +15,8 @@
  */
 package org.dbflute.intro.app.model.client.document;
 
+import java.util.function.UnaryOperator;
+
 import org.dbflute.intro.app.model.client.database.DbConnectionBox;
 
 /**
@@ -43,11 +45,15 @@ public class SchemaSyncCheckMap {
     // ===================================================================================
     //                                                                           to Dfprop
     //                                                                           =========
-    public String convertToDfpropStr() {
-        final String url = dbConnectionModel.getUrl();
-        final String schema = dbConnectionModel.getSchema();
-        final String user = dbConnectionModel.getUser();
-        final String password = dbConnectionModel.getPassword();
+    /**
+     * @param valueEscaper The function to escape control marks in the connection values. (NotNull)
+     * @return The schemaSyncCheckMap part of documentMap.dfprop. (NotNull)
+     */
+    public String convertToDfpropStr(UnaryOperator<String> valueEscaper) {
+        final String url = valueEscaper.apply(dbConnectionModel.getUrl());
+        final String schema = valueEscaper.apply(dbConnectionModel.getSchema());
+        final String user = valueEscaper.apply(dbConnectionModel.getUser());
+        final String password = valueEscaper.apply(dbConnectionModel.getPassword());
         return "    ; schemaSyncCheckMap = map:{" + "\n" + //
                 "        ; url = " + url + "\n" + //
                 "        ; schema = " + (schema != null ? schema : "") + "\n" + //

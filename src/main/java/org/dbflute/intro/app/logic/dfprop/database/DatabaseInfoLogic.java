@@ -110,16 +110,16 @@ public class DatabaseInfoLogic {
         new FileTextIO().encodeAsUTF8().rewriteFilteringLine(databaseInfoMapPath, line -> {
             String trimmedLine = line.trim(); // for determination
             if (trimmedLine.startsWith("; url") && line.contains("=")) {
-                return "    ; url      = " + StringUtils.defaultString(box.getUrl());
+                return "    ; url      = " + StringUtils.defaultString(escapeControlMark(box.getUrl()));
             }
             if (trimmedLine.startsWith("; schema") && line.contains("=")) {
-                return "    ; schema   = " + StringUtils.defaultString(box.getSchema());
+                return "    ; schema   = " + StringUtils.defaultString(escapeControlMark(box.getSchema()));
             }
             if (trimmedLine.startsWith("; user") && line.contains("=")) {
-                return "    ; user     = " + StringUtils.defaultString(box.getUser());
+                return "    ; user     = " + StringUtils.defaultString(escapeControlMark(box.getUser()));
             }
             if (trimmedLine.startsWith("; password") && line.contains("=")) {
-                return "    ; password = " + StringUtils.defaultString(box.getPassword());
+                return "    ; password = " + StringUtils.defaultString(escapeControlMark(box.getPassword()));
             }
             return line;
         });
