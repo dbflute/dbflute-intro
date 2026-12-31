@@ -50,7 +50,7 @@ export interface DBFluteIntroPlugin {
   /**
    * 指定されたselectorの value attribute を返す。(存在するはずのときに使う)
    * @param {string} selector $関数に入れるselector文字列 e.g. [ref=databaseCode] (NotNull)
-   * @return {string} 対象のタグのElementオブジェクト (NotNull: exception if not found)
+   * @return {string} 対象のタグの value attribute の値 (NotNull, EmptyAllowed: if no value e.g. ドロップダウンが未選択)
    * @throws {ElementNotFoundError} 指定されたselectorに合致するelementが存在しなかったら
    */
   valueAttributeBy: (selector: string) => string
@@ -133,11 +133,11 @@ const dbflutePlugin: DBFluteIntroPlugin = {
   valueAttributeBy(selector: string): string {
     // elementAs<Element>.callとするとlintエラーになるので()で囲んでいる。また、フォーマット時に()が外れないようにprettier-ignoreをつけている
     // prettier-ignore
-    const value = (elementAs<Element>).call(this, selector)?.getAttribute('value')
-    if (!value) {
-      throw new ElementNotFoundError(`not found value attribute by ${selector}`)
+    const foundElement = (elementAs<Element>).call(this, selector)
+    if (!foundElement) {
+      throw new ElementNotFoundError('Not found the element by the selector: ' + selector)
     }
-    return value
+    return foundElement.getAttribute('value') ?? ''
   },
 }
 

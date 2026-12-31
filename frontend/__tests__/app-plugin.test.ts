@@ -45,11 +45,13 @@ describe('要素の取得', () => {
     expect(component.valueAttributeBy('[ref=databaseCode]')).toBe('mysql')
   })
 
-  test.each([
-    ['要素がないとき', '[ref=notFound]'],
-    ['value 属性がないとき', '[ref=empty]'],
-  ])('valueAttributeBy は%s ElementNotFoundError を投げること', (_name, selector) => {
+  it('valueAttributeBy は value 属性がないとき空文字を返すこと', () => {
     const component = installPlugin(buildContainer())
-    expect(() => component.valueAttributeBy(selector)).toThrow(ElementNotFoundError)
+    expect(component.valueAttributeBy('[ref=empty]')).toBe('')
+  })
+
+  it('valueAttributeBy は要素がないとき ElementNotFoundError を投げること', () => {
+    const component = installPlugin(buildContainer())
+    expect(() => component.valueAttributeBy('[ref=notFound]')).toThrow(ElementNotFoundError)
   })
 })
