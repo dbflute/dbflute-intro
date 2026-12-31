@@ -13,10 +13,9 @@
       <p>The logs output during various DBFlute processes can be viewed on this screen.</p>
     </section>
     <div class="ui segment" title="Log">
-      <!-- dropdownのvalueにログの中身が入ってるので、refでdropdownを参照してpreに展開している -->
-      <su-dropdown items="{ state.logDropDownItems }" onselect="{ onSelectLog }" ref="dropdown"></su-dropdown>
+      <su-dropdown items="{ state.logDropDownItems }" onselect="{ onSelectLog }"></su-dropdown>
       <div class="ui message message-area">
-        <pre>{ $('[ref=dropdown]').getAttribute('value') }</pre>
+        <pre>{ state.selectedLog }</pre>
       </div>
     </div>
   </div>
